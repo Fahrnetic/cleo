@@ -1,0 +1,14 @@
+[package]
+name = "cleo-state"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+cleo-types.workspace = true
+async-trait.workspace = true
+tokio.workspace = true
+
+# Next step (see docs/DECISIONS.md):
+#   rusqlite = { version = "0.31", features = ["bundled"] }  # authoritative ledger
+#   reqwest  = { version = "0.12" }                          # Hindsight MCP client

@@ -1,0 +1,26 @@
+# Rust
+/target
+**/*.rs.bk
+Cargo.lock.orig
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+dist/
+*.egg-info/
+
+# Node / TS
+node_modules/
+apps/**/dist/
+sdk/**/dist/
+
+# State ledger (local SQLite) & scratch
+*.sqlite
+*.sqlite-*
+/data/
+
+# Editor / OS
+.DS_Store
+.idea/
+.vscode/

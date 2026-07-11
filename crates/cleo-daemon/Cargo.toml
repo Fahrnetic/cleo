@@ -1,0 +1,18 @@
+[package]
+name = "cleo-daemon"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[[bin]]
+name = "cleo-daemon"
+path = "src/main.rs"
+
+[dependencies]
+tokio.workspace = true
+
+# Next step: host the orchestrator and serve it over a Unix socket / gRPC
+# (tonic) so every interface (cli, api, sdk, dashboard) is a thin client.
+#   cleo-orchestrator.workspace = true
+#   tonic = "0.12"
+#   prost = "0.13"

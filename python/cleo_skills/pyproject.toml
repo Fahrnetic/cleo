@@ -1,0 +1,13 @@
+[project]
+name = "cleo-skills"
+version = "0.0.1"
+description = "Cleo agent skills & AI integrations (Layers 2–3, Python side)"
+requires-python = ">=3.11"
+dependencies = [
+    # "anthropic",  # LLM-backed Planner / Router / model-graded Evaluator
+    # "grpcio",     # talk to cleo-daemon over the proto/cleo.proto contract
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"

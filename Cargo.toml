@@ -1,0 +1,33 @@
+[workspace]
+resolver = "2"
+members = ["crates/*"]
+
+[workspace.package]
+version = "0.0.1"
+edition = "2021"
+license = "Apache-2.0"
+repository = "https://github.com/cleo/cleo"
+rust-version = "1.85"
+
+[workspace.dependencies]
+# Shared domain crate
+cleo-types = { path = "crates/cleo-types" }
+cleo-state = { path = "crates/cleo-state" }
+cleo-tools = { path = "crates/cleo-tools" }
+cleo-exec = { path = "crates/cleo-exec" }
+cleo-eval = { path = "crates/cleo-eval" }
+cleo-orchestrator = { path = "crates/cleo-orchestrator" }
+
+# Third-party
+tokio = { version = "1", features = ["full"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+uuid = { version = "1", features = ["v4", "serde"] }
+chrono = { version = "0.4", features = ["serde", "clock"] }
+thiserror = "1"
+anyhow = "1"
+async-trait = "0.1"
+clap = { version = "4", features = ["derive"] }
+
+[profile.release]
+lto = "thin"

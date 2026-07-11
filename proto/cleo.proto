@@ -1,0 +1,52 @@
+syntax = "proto3";
+
+// Cleo daemon IPC contract (SKETCH — milestone 2).
+//
+// The daemon owns the orchestrator; every Layer-1 interface (cli, api, sdk,
+// dashboard, ide, chat, scheduled jobs) is a thin client of this service, over
+// a Unix socket locally or gRPC remotely. Mirrors the domain model in
+// crates/cleo-types.
+
+package cleo.v1;
+
+service Cleo {
+  // Submit a goal; stream run events (plan, routing, exec, eval) as they happen.
+  rpc RunGoal(RunGoalRequest) returns (stream RunEvent);
+  // Fetch the full, reproducible record of a finished (or in-flight) run.
+  rpc GetRun(GetRunRequest) returns (Run);
+  rpc ListRuns(ListRunsRequest) returns (ListRunsResponse);
+}
+
+message RunGoalRequest {
+  string goal = 1;
+  repeated string constraints = 2; // e.g. "budget<0.10", "no-network"
+}
+
+message RunEvent {
+  string run_id = 1;
+  string kind = 2;   // run.start | plan.ready | task.exec | task.eval | run.end
+  string detail = 3;
+  int64 at_unix_ms = 4;
+}
+
+message GetRunRequest { string run_id = 1; }
+message ListRunsRequest { uint32 limit = 1; }
+message ListRunsResponse { repeated string run_ids = 1; }
+
+// --- Domain (subset; see crates/cleo-types for the source of truth) ---------
+
+message Run {
+  string id = 1;
+  string goal = 2;
+  string status = 3; // planning|running|succeeded|failed|needs_human
+  repeated Decision decisions = 4;
+  repeated Evaluation evaluations = 5;
+  repeated Failure failures = 6;
+  Cost cost = 7;
+}
+
+message Decision { string kind = 1; string rationale = 2; }
+message Evaluation { string verdict = 1; float score = 2; repeated Check checks = 3; }
+message Check { string name = 1; bool passed = 2; string detail = 3; }
+message Failure { string category = 1; string detail = 2; } // the moat's raw data
+message Cost { uint64 tokens_in = 1; uint64 tokens_out = 2; double usd = 3; uint64 wall_ms = 4; }
