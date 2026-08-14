@@ -1,58 +1,89 @@
-# Cleo
+<div align="center">
+
+<img src="docs/assets/cleo-hero.svg" width="100%" alt="Cleo — the control plane for verifiable AI-agent execution" />
+
+<br />
 
 [![CI](https://github.com/Fahrnetic/cleo/actions/workflows/ci.yml/badge.svg)](https://github.com/Fahrnetic/cleo/actions/workflows/ci.yml)
-[![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
-[![Rust 1.85+](https://img.shields.io/badge/rust-1.85%2B-orange.svg)](https://www.rust-lang.org/)
+[![Apache 2.0](https://img.shields.io/badge/license-Apache--2.0-7c6cff.svg)](LICENSE)
+[![Rust 1.85+](https://img.shields.io/badge/Rust-1.85%2B-55e6ff.svg?logo=rust&logoColor=white)](https://www.rust-lang.org/)
+[![Version](https://img.shields.io/badge/version-0.0.1-f26bff.svg)](Cargo.toml)
+[![Status](https://img.shields.io/badge/status-early_prototype-17233d.svg)](#project-status)
 
-Cleo is an experimental Rust control plane for verifiable AI-agent execution. It separates planning, routing, tools, execution, state, evaluation, and observability behind explicit traits, then records why each run succeeded or failed.
+<h3>The control plane that makes AI agents prove their work.</h3>
 
-The current `v0.0.1` slice is deliberately offline and deterministic: a goal becomes a shell task, a static router chooses the local executor, the task runs, its output is evaluated, and Cleo returns a structured run record containing decisions, artifacts, checks, failures, cost, and final status.
+<p>
+  Cleo plans work, routes it, executes it, evaluates the real output, and records<br />
+  structured evidence explaining exactly why the run succeeded or failed.
+</p>
 
-> **Status:** Early prototype. The deterministic control loop works; Cleo is not yet an LLM agent platform, daemon, sandbox, or persistent service.
+<p>
+  <a href="#why-cleo"><strong>Why Cleo</strong></a>
+  &nbsp;·&nbsp;
+  <a href="#quick-start"><strong>Quick start</strong></a>
+  &nbsp;·&nbsp;
+  <a href="#architecture"><strong>Architecture</strong></a>
+  &nbsp;·&nbsp;
+  <a href="docs/PLAN.md"><strong>Roadmap</strong></a>
+  &nbsp;·&nbsp;
+  <a href="docs/DECISIONS.md"><strong>Decisions</strong></a>
+</p>
 
-## Why Cleo
+</div>
 
-Agent systems often treat “the tool returned” as “the task succeeded.” Cleo models those as separate events:
+<br />
 
-1. plan the work;
-2. route it to a model and executor policy;
-3. invoke a registered tool;
-4. evaluate the actual output;
-5. retry or fail with a categorized reason;
-6. record the complete run for inspection.
+<h2 id="why-cleo" align="center">Why Cleo</h2>
 
-This makes verification and failure evidence part of the runtime rather than an instruction buried in a prompt.
+<p align="center">
+  Most agent runtimes stop when a tool returns. Cleo stops when the result has been <em>verified</em>.
+</p>
 
-## What works today
+<table align="center">
+  <tr>
+    <td align="center" width="33%">
+      <strong>Evidence over confidence</strong><br /><br />
+      A model saying “done” is not success. Cleo evaluates outputs with explicit checks and preserves the verdict.
+    </td>
+    <td align="center" width="33%">
+      <strong>Failure as structured data</strong><br /><br />
+      Tool errors and verification failures become categorized records—not disposable log lines.
+    </td>
+    <td align="center" width="33%">
+      <strong>Replaceable by design</strong><br /><br />
+      Planners, routers, tools, executors, state stores, memory, and evaluators meet at explicit Rust traits.
+    </td>
+  </tr>
+</table>
 
-- A Rust workspace with explicit trait boundaries for all six layers.
-- `cleo run` for a deterministic plan → route → execute → evaluate → record loop.
-- A registered `shell` tool and local, unsandboxed executor.
-- Exit-code, non-empty-output, and expected-substring evaluation checks.
-- A two-attempt retry policy with structured retry decisions.
-- Categorized tool and verification failures.
-- Human-readable summaries and complete JSON run records.
-- In-memory state storage for the duration of one CLI process.
-- Structured artifacts with SHA-256 content hashes.
+<br />
 
-## What is not implemented yet
+<h2 align="center">The control loop</h2>
 
-- LLM-backed planning or model calls.
-- Durable SQLite/Postgres storage or replay across processes.
-- Hindsight or other semantic memory integration.
-- Docker, microVM, WASI, or remote execution isolation.
-- Daemon IPC; `cleo-daemon` is currently a scaffold and the CLI runs in-process.
-- Multi-task dependency scheduling, parallel execution, or human-review workflows.
-- A working web dashboard or TypeScript SDK.
+<p align="center">
+  <kbd>GOAL</kbd>&nbsp; → &nbsp;<kbd>PLAN</kbd>&nbsp; → &nbsp;<kbd>ROUTE</kbd>&nbsp; → &nbsp;<kbd>EXECUTE</kbd>&nbsp; → &nbsp;<kbd>VERIFY</kbd>&nbsp; → &nbsp;<kbd>RECORD</kbd>
+</p>
 
-See [Architecture](docs/ARCHITECTURE.md) and [Architecture Decisions](docs/DECISIONS.md) for the intended extension points and rationale.
+<table align="center">
+  <tr>
+    <td align="center"><strong>Verification passes</strong><br />Finish with evidence and a structured run record.</td>
+    <td align="center"><strong>Verification fails</strong><br />Categorize where it failed, retry within policy, or stop honestly.</td>
+  </tr>
+</table>
 
-## Quick start
+<p align="center">
+  Every run can carry its goal, plan, decisions, artifacts, evaluations, failures, cost, timing, and final status.
+</p>
 
-### Prerequisites
+<br />
 
-- Rust 1.85 or newer
-- A Unix-like shell for the current `shell` tool
+<h2 id="quick-start" align="center">Quick start</h2>
+
+<p align="center"><strong>Requires Rust 1.85+ and a Unix-like shell.</strong></p>
+
+<table align="center">
+  <tr>
+    <td>
 
 ```bash
 git clone https://github.com/Fahrnetic/cleo.git
@@ -60,102 +91,138 @@ cd cleo
 cargo build
 ```
 
-List registered tools:
+  </td>
+  </tr>
+</table>
 
-```bash
-cargo run -p cleo-cli -- tools
-```
+<p align="center"><strong>List the tools Cleo can use</strong></p>
 
-Run a command and require verified output:
+<p align="center"><code>cargo run -p cleo-cli -- tools</code></p>
 
-```bash
-cargo run -p cleo-cli -- run 'printf 8 || expect: 8'
-```
+<p align="center"><strong>Run a command and require verified output</strong></p>
 
-Print the complete run record:
+<p align="center"><code>cargo run -p cleo-cli -- run 'printf 8 || expect: 8'</code></p>
 
-```bash
-cargo run -p cleo-cli -- run 'printf 8 || expect: 8' --json
-```
+<p align="center"><strong>Inspect the complete evidence record</strong></p>
 
-Exercise the failure path:
+<p align="center"><code>cargo run -p cleo-cli -- run 'printf 8 || expect: 8' --json</code></p>
 
-```bash
-cargo run -p cleo-cli -- run 'printf 8 || expect: 999'
-```
+<p align="center"><strong>Exercise an honest failure</strong></p>
 
-The failure command exits non-zero after exhausting its retry budget and reports the exact failed evaluation check.
+<p align="center"><code>cargo run -p cleo-cli -- run 'printf 8 || expect: 999'</code></p>
 
-## Goal syntax in the prototype
+<p align="center">
+  The final command exits non-zero after exhausting the prototype retry budget and reports the exact failed check.
+</p>
 
-The current planner accepts one shell command:
+<br />
 
-```text
-<command>
-run: <command>
-<command> || expect: <required stdout substring>
-```
+<h2 id="project-status" align="center">What works today</h2>
 
-This syntax is a deterministic stand-in for a future planner. It is not a natural-language task parser.
+<table align="center">
+  <tr>
+    <td align="center"><strong>✓ Deterministic planning</strong><br />One offline shell task from a compact goal syntax.</td>
+    <td align="center"><strong>✓ Static routing</strong><br />A replaceable router selects the local executor.</td>
+    <td align="center"><strong>✓ Tool execution</strong><br />A registered shell tool runs through the executor boundary.</td>
+  </tr>
+  <tr>
+    <td align="center"><strong>✓ Output evaluation</strong><br />Exit-code, non-empty-output, and substring checks.</td>
+    <td align="center"><strong>✓ Failure evidence</strong><br />Categorized tool and verification failures.</td>
+    <td align="center"><strong>✓ Structured records</strong><br />Human summaries or complete JSON run output.</td>
+  </tr>
+</table>
 
-## Architecture
+<p align="center">
+  <strong>Version 0.0.1 is intentionally offline and deterministic.</strong><br />
+  It is not yet an LLM-agent platform, persistent daemon, sandbox, web dashboard, or production service.
+</p>
 
-| Layer | Current implementation | Extension seam |
-|---|---|---|
-| Interface | `cleo-cli`; daemon scaffold | CLI, daemon, API, dashboard, SDK |
-| Orchestration | `HeuristicPlanner`, `StaticRouter`, `Orchestrator` | LLM planner, policy router, review policy |
-| Tools | `ShellTool`, in-memory registry | Browser, GitHub, database, email, internal tools |
-| Execution | `LocalExecutor` | Docker, microVM, WASI, remote workers |
-| State and memory | `InMemoryStateStore`; memory trait | SQLite/Postgres ledger, semantic memory |
-| Evaluation | `ShellEvaluator`, `LogObserver` | Reference, policy, model-graded, and security evaluators |
+<br />
 
-All cross-layer contracts live in [`cleo-types`](crates/cleo-types/src/lib.rs). Concrete implementations can be replaced without changing the orchestrator’s domain model.
+<h2 id="architecture" align="center">Six layers, one set of contracts</h2>
 
-```text
-Goal
- └─ Planner → Plan
-     └─ Router → Route
-         └─ Executor → Tool → ToolOutput
-             └─ Evaluator → Evaluation
-                 ├─ pass → finish
-                 └─ fail → categorize → retry or stop
+<p align="center">
+  Cross-layer contracts live in <a href="crates/cleo-types/src/lib.rs"><code>cleo-types</code></a>.
+  Concrete implementations can change without rewriting Cleo's domain model.
+</p>
 
-Run = goal + plan + decisions + artifacts + evaluations + failures + cost + status
-```
+<table align="center">
+  <thead>
+    <tr>
+      <th align="center">Layer</th>
+      <th align="center">Today</th>
+      <th align="center">Designed extension</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td align="center"><strong>Interface</strong></td><td align="center"><code>cleo-cli</code> + daemon scaffold</td><td align="center">CLI · API · dashboard · SDK · IDE</td></tr>
+    <tr><td align="center"><strong>Orchestration</strong></td><td align="center"><code>HeuristicPlanner</code> + <code>StaticRouter</code></td><td align="center">LLM planner · policy routing · human review</td></tr>
+    <tr><td align="center"><strong>Tools</strong></td><td align="center"><code>ShellTool</code> + in-memory registry</td><td align="center">Browser · GitHub · database · email</td></tr>
+    <tr><td align="center"><strong>Execution</strong></td><td align="center"><code>LocalExecutor</code></td><td align="center">Docker · microVM · WASI · remote workers</td></tr>
+    <tr><td align="center"><strong>State & memory</strong></td><td align="center"><code>InMemoryStateStore</code> + memory trait</td><td align="center">Event ledger · SQLite/Postgres · semantic memory</td></tr>
+    <tr><td align="center"><strong>Evaluation</strong></td><td align="center"><code>ShellEvaluator</code> + <code>LogObserver</code></td><td align="center">Policy · reference · model · security evaluators</td></tr>
+  </tbody>
+</table>
 
-## Workspace layout
+<p align="center">
+  <a href="docs/ARCHITECTURE.md"><strong>Read the architecture</strong></a>
+  &nbsp;·&nbsp;
+  <a href="docs/DECISIONS.md"><strong>Read the ADRs</strong></a>
+</p>
 
-```text
-crates/
-  cleo-types         Domain model and shared traits
-  cleo-orchestrator  Planner, router, and control loop
-  cleo-tools         Tool registry and shell tool
-  cleo-exec          Local executor
-  cleo-state         In-memory state store
-  cleo-eval          Shell evaluator and observer
-  cleo-cli           Command-line interface
-  cleo-daemon        Future daemon boundary scaffold
-proto/               Draft daemon IPC contract
-python/cleo_skills   Reserved Python integration package
-apps/dashboard       Reserved dashboard workspace
-sdk/typescript       Reserved TypeScript SDK workspace
-docs/                Architecture and decision records
-```
+<br />
 
-## Security boundary
+<h2 align="center">Workspace map</h2>
 
-The current `LocalExecutor` is **not a sandbox**. `cleo run` executes the supplied shell command with the permissions of the current user and in the current working directory.
+<table align="center">
+  <tr><td align="center"><code>cleo-types</code></td><td align="center">Domain model and shared traits</td></tr>
+  <tr><td align="center"><code>cleo-orchestrator</code></td><td align="center">Planner, router, retries, and control loop</td></tr>
+  <tr><td align="center"><code>cleo-tools</code></td><td align="center">Tool registry and shell tool</td></tr>
+  <tr><td align="center"><code>cleo-exec</code></td><td align="center">Current local executor boundary</td></tr>
+  <tr><td align="center"><code>cleo-state</code></td><td align="center">Current in-memory state store</td></tr>
+  <tr><td align="center"><code>cleo-eval</code></td><td align="center">Deterministic evaluator and observer</td></tr>
+  <tr><td align="center"><code>cleo-cli</code></td><td align="center">Working command-line interface</td></tr>
+  <tr><td align="center"><code>cleo-daemon</code></td><td align="center">Future service boundary scaffold</td></tr>
+</table>
 
-- Run only commands you understand and trust.
-- Do not expose this CLI directly to untrusted input.
-- Do not describe the current executor as isolated.
-- Use a disposable environment for risky experiments.
+<br />
 
-Sandboxed executors and enforceable permission policies are roadmap work.
+<h2 align="center">Road to reliable autonomy</h2>
 
-## Development
+<p align="center">
+  <kbd>EVENT LEDGER</kbd>&nbsp; → &nbsp;<kbd>SAFE JUDGEMENT</kbd>&nbsp; → &nbsp;<kbd>DAEMON</kbd>&nbsp; → &nbsp;<kbd>LLM PLANNER</kbd>&nbsp; → &nbsp;<kbd>ISOLATION</kbd>&nbsp; → &nbsp;<kbd>LEARNING LOOP</kbd>
+</p>
 
-Run the complete local quality gate:
+<p align="center">
+  The roadmap prioritizes changes that are cheap now and dangerous to retrofit later:<br />
+  effect-aware retries, event-sourced persistence, enforceable permissions, tenancy, cancellation, and redaction.
+</p>
+
+<p align="center"><a href="docs/PLAN.md"><strong>Explore the pressure-tested roadmap →</strong></a></p>
+
+<br />
+
+<h2 align="center">Security boundary</h2>
+
+<table align="center">
+  <tr>
+    <td align="center">
+      <strong>⚠ The current <code>LocalExecutor</code> is not a sandbox.</strong><br /><br />
+      <code>cleo run</code> executes the supplied shell command with your user's permissions in the current directory.<br />
+      Run only commands you understand. Never expose the prototype directly to untrusted input.
+    </td>
+  </tr>
+</table>
+
+<br />
+
+<h2 align="center">Development</h2>
+
+<p align="center"><strong>Run the complete local quality gate</strong></p>
+
+<table align="center">
+  <tr>
+    <td>
 
 ```bash
 cargo fmt --all --check
@@ -164,22 +231,29 @@ cargo test --workspace
 cargo run -p cleo-cli -- run 'printf 8 || expect: 8' --json
 ```
 
-The GitHub Actions workflow runs the same formatting, linting, test, and smoke gates.
+  </td>
+  </tr>
+</table>
 
-## Roadmap
+<br />
 
-1. Add real unit and integration tests around planning, retries, evaluation, and run records.
-2. Implement a durable SQLite state ledger and replay commands.
-3. Move orchestration ownership into `cleo-daemon` over local IPC.
-4. Add policy-driven routing and an LLM-backed planner behind the existing traits.
-5. Add a sandboxed executor with resource and network controls.
-6. Integrate semantic memory and failure analytics.
-7. Build the dashboard and SDK against the daemon contract.
+<div align="center">
 
-## Contributing
+<h2>Build the layer that knows when an agent is actually done.</h2>
 
-Cleo is at an early design stage. Issues and focused pull requests are welcome, especially around tests, state persistence, executor isolation, and evaluation contracts. Please keep implementation claims evidence-based and distinguish working behavior from roadmap design.
+<p>
+  Cleo is early. Focused issues and pull requests are welcome—especially around<br />
+  event-sourced state, safe retry semantics, executor isolation, and evaluation contracts.
+</p>
 
-## License
+<a href="https://github.com/Fahrnetic/cleo/issues"><strong>Open an issue</strong></a>
+&nbsp;·&nbsp;
+<a href="docs/ARCHITECTURE.md"><strong>Study the design</strong></a>
+&nbsp;·&nbsp;
+<a href="LICENSE"><strong>Apache 2.0</strong></a>
 
-Licensed under the [Apache License 2.0](LICENSE).
+<br /><br />
+
+<sub>Built in Rust for agents that need evidence, not applause.</sub>
+
+</div>
