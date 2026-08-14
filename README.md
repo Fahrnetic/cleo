@@ -183,3 +183,43 @@ Cleo is at an early design stage. Issues and focused pull requests are welcome, 
 ## License
 
 Licensed under the [Apache License 2.0](LICENSE).
+
+<!-- dependency-credits:start -->
+## Dependencies and acknowledgments
+
+This project is built with open-source software maintained by people and communities around the world. Thank you to those maintainers and contributors. The list below covers direct package dependencies declared in this repository; lockfiles remain the source of truth for exact and transitive versions. Each dependency is governed by its own license and terms.
+
+<details>
+<summary>Rust (10)</summary>
+
+- [`anyhow`](https://crates.io/crates/anyhow)
+- [`async-trait`](https://crates.io/crates/async-trait)
+- [`chrono`](https://crates.io/crates/chrono)
+- [`clap`](https://crates.io/crates/clap)
+- [`serde`](https://crates.io/crates/serde)
+- [`serde_json`](https://crates.io/crates/serde_json)
+- [`sha2`](https://crates.io/crates/sha2)
+- [`thiserror`](https://crates.io/crates/thiserror)
+- [`tokio`](https://crates.io/crates/tokio)
+- [`uuid`](https://crates.io/crates/uuid)
+
+</details>
+
+<details>
+<summary>Dependency declaration files (10)</summary>
+
+- [`Cargo.toml`](Cargo.toml)
+- [`crates/cleo-cli/Cargo.toml`](crates/cleo-cli/Cargo.toml)
+- [`crates/cleo-daemon/Cargo.toml`](crates/cleo-daemon/Cargo.toml)
+- [`crates/cleo-eval/Cargo.toml`](crates/cleo-eval/Cargo.toml)
+- [`crates/cleo-exec/Cargo.toml`](crates/cleo-exec/Cargo.toml)
+- [`crates/cleo-orchestrator/Cargo.toml`](crates/cleo-orchestrator/Cargo.toml)
+- [`crates/cleo-state/Cargo.toml`](crates/cleo-state/Cargo.toml)
+- [`crates/cleo-tools/Cargo.toml`](crates/cleo-tools/Cargo.toml)
+- [`crates/cleo-types/Cargo.toml`](crates/cleo-types/Cargo.toml)
+- [`python/cleo_skills/pyproject.toml`](python/cleo_skills/pyproject.toml)
+
+</details>
+
+If you redistribute this project, review the linked manifests, lockfiles, and dependency licenses for any attribution or notice requirements.
+<!-- dependency-credits:end -->
