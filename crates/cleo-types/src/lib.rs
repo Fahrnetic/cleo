@@ -8,8 +8,8 @@
 //! — the layers only ever talk to each other through these types.
 //!
 //! Layer map:
-//!   1. Interface        -> consumers of [`Orchestrator`] (cli/api/sdk/dashboard)
-//!   2. Orchestration    -> [`Planner`], [`Router`], [`Orchestrator`]
+//!   1. Interface        -> consumers of `Orchestrator` (cli/api/sdk/dashboard)
+//!   2. Orchestration    -> [`Planner`], [`Router`], `Orchestrator`
 //!   3. Tools            -> [`Tool`], [`ToolRegistry`]
 //!   4. Execution        -> [`Executor`]
 //!   5. State & Memory   -> [`StateStore`], [`Memory`]
@@ -23,10 +23,10 @@ use uuid::Uuid;
 
 pub mod prelude {
     pub use super::{
-        Artifact, Cost, Decision, DecisionKind, Evaluation, Executor, Failure, FailureCategory,
-        Goal, Memory, Observer, Planner, Plan, Route, Router, Run, RunStatus, StateStore, Task,
-        TaskStatus, Tool, ToolContext, ToolOutput, ToolRegistry, Evaluator, Verdict, CleoError,
-        Result,
+        Artifact, CleoError, Cost, Decision, DecisionKind, Evaluation, Evaluator, Executor,
+        Failure, FailureCategory, Goal, Memory, Observer, Plan, Planner, Result, Route, Router,
+        Run, RunStatus, StateStore, Task, TaskStatus, Tool, ToolContext, ToolOutput, ToolRegistry,
+        Verdict,
     };
 }
 
@@ -394,12 +394,7 @@ pub trait ToolRegistry: Send + Sync {
 #[async_trait]
 pub trait Executor: Send + Sync {
     fn name(&self) -> &str;
-    async fn execute(
-        &self,
-        task: &Task,
-        tool: &dyn Tool,
-        ctx: &ToolContext,
-    ) -> Result<ToolOutput>;
+    async fn execute(&self, task: &Task, tool: &dyn Tool, ctx: &ToolContext) -> Result<ToolOutput>;
 }
 
 // ---------------------------------------------------------------------------

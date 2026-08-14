@@ -1,6 +1,6 @@
 //! `cleo-daemon` — the long-lived host process for the orchestrator.
 //!
-//! Target architecture: the daemon owns one [`Orchestrator`], persists to the
+//! Target architecture: the daemon owns one `Orchestrator`, persists to the
 //! SQLite ledger + Hindsight memory, and exposes it over a Unix socket (local)
 //! and gRPC (remote). Every Layer-1 interface — CLI, web dashboard, API, SDK,
 //! IDE extension, chat, scheduled jobs — becomes a thin client of this daemon.

@@ -77,7 +77,10 @@ impl Tool for ShellTool {
             id: new_id(),
             task_id: Some(ctx.task_id),
             kind: "stdout".into(),
-            uri: format!("inline:{}", truncate(&value["stdout"].as_str().unwrap_or(""), 4000)),
+            uri: format!(
+                "inline:{}",
+                truncate(value["stdout"].as_str().unwrap_or(""), 4000)
+            ),
             sha256: Some(sha),
             at: Utc::now(),
         };

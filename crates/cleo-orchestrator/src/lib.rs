@@ -13,9 +13,9 @@
 use async_trait::async_trait;
 use chrono::Utc;
 use cleo_types::{
-    new_id, CleoError, Decision, DecisionKind, Executor, Failure, FailureCategory, Goal, Observer,
-    Plan, Planner, Result, Route, Router, Run, RunStatus, StateStore, Task, TaskStatus, Tool,
-    ToolContext, ToolRegistry, Verdict, Evaluator,
+    new_id, CleoError, Decision, DecisionKind, Evaluator, Executor, Failure, FailureCategory, Goal,
+    Observer, Plan, Planner, Result, Route, Router, Run, RunStatus, StateStore, Task, TaskStatus,
+    Tool, ToolContext, ToolRegistry, Verdict,
 };
 use std::collections::HashMap;
 use std::path::PathBuf;
@@ -116,8 +116,7 @@ impl Orchestrator {
     /// Execute a goal end-to-end and return the complete, persisted run record.
     pub async fn run(&self, goal: Goal) -> Result<Run> {
         let mut run = Run::new(goal);
-        self.observer
-            .event(run.id, "run.start", &run.goal.text);
+        self.observer.event(run.id, "run.start", &run.goal.text);
 
         // --- Plan (Layer 2) --------------------------------------------------
         run.status = RunStatus::Running;
@@ -205,7 +204,10 @@ impl Orchestrator {
             self.observer.event(
                 run.id,
                 "task.exec",
-                &format!("attempt {}/{}: {}", attempt, route.max_attempts, task.description),
+                &format!(
+                    "attempt {}/{}: {}",
+                    attempt, route.max_attempts, task.description
+                ),
             );
 
             // Execute (Layer 4 -> Layer 3).
@@ -267,7 +269,9 @@ impl Orchestrator {
             run.decisions.push(Decision {
                 id: new_id(),
                 task_id: Some(task.id),
-                kind: DecisionKind::Retry { attempt: attempt + 1 },
+                kind: DecisionKind::Retry {
+                    attempt: attempt + 1,
+                },
                 rationale: "evaluation did not pass; retrying".into(),
                 at: Utc::now(),
             });
